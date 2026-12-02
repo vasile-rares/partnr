@@ -8,14 +8,14 @@ ARG PROJECT
 WORKDIR /src
 
 # Only the project files first: the restore layer is reused until a package or reference changes, not on every code edit.
+# No cache mount for the packages: a mount is not part of the layer, so on a machine where the layer comes from a cache but the
+# mount is empty (CI) the packages would be missing and `--no-restore` below would fail.
 COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY --parents src/**/*.csproj ./
-RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet restore "$(find src -name "$PROJECT.csproj")"
+RUN dotnet restore "$(find src -name "$PROJECT.csproj")"
 
 COPY src ./src
-RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet publish "$(find src -name "$PROJECT.csproj")" -c Release -o /app --no-restore -p:UseAppHost=false
+RUN dotnet publish "$(find src -name "$PROJECT.csproj")" -c Release -o /app --no-restore -p:UseAppHost=false
 
 # Runtime only: no SDK, no compilers. Same runtime version as the one the packages were tested with.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.15 AS final
