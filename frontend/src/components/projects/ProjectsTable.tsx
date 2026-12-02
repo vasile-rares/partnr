@@ -73,6 +73,9 @@ const widths = {
   withoutClient: { project: "w-[42%]", status: "w-[17%]", progress: "w-[24%]", client: "", due: "w-[17%]" },
 };
 
+// Next to the sidebar the five columns need about 450px; below lg the page is narrower than that, so the avatar column goes first.
+const clientColumn = "hidden lg:table-cell";
+
 type ProjectsTableProps = {
   workspaceId: string;
   projects: Project[];
@@ -102,7 +105,7 @@ export function ProjectsTable({ workspaceId, projects, showClient = true }: Proj
           <SortHead label="Project" sortKey="project" sort={sort} onSort={sortBy} className={width.project} />
           <SortHead label="Status" sortKey="status" sort={sort} onSort={sortBy} className={width.status} />
           <SortHead label="Progress" sortKey="progress" sort={sort} onSort={sortBy} className={width.progress} />
-          {showClient ? <SortHead label="Client" sortKey="client" sort={sort} onSort={sortBy} className={width.client} /> : null}
+          {showClient ? <SortHead label="Client" sortKey="client" sort={sort} onSort={sortBy} className={cn(width.client, clientColumn)} /> : null}
           <SortHead label="Due" sortKey="due" sort={sort} onSort={sortBy} className={width.due} alignEnd />
         </TableRow>
       </TableHeader>
@@ -143,7 +146,7 @@ export function ProjectsTable({ workspaceId, projects, showClient = true }: Proj
               <StageSegments stages={project.stages} />
             </TableCell>
             {showClient ? (
-              <TableCell>
+              <TableCell className={clientColumn}>
                 <Link
                   href={`/w/${workspaceId}/clients/${project.client.id}`}
                   title={project.client.displayName}

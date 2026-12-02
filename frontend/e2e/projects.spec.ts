@@ -610,6 +610,10 @@ test("the project lists fit their page without a horizontal scrollbar", async ({
     },
   });
   expect(updated.ok()).toBe(true);
+  // With stages the Progress column holds its segments, which need more room than the "No stages yet" text.
+  for (const stage of ["Design", "Build", "Launch"]) {
+    expect((await request.post(`/api/workspaces/${workspace.id}/projects/${created.id}/stages`, { data: { name: stage } })).ok()).toBe(true);
+  }
   await signInAt(page, user, `/w/${workspace.id}`);
 
   for (const path of [`/w/${workspace.id}/clients/${client.id}`, `/w/${workspace.id}/projects`]) {
