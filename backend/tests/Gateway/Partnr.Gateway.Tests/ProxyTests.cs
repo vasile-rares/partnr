@@ -53,6 +53,33 @@ public sealed class ProxyTests : IAsyncLifetime
         Assert.Equal(body.Length, (await response.Content.ReadFromJsonAsync<Received>())!.Length);
     }
 
+    [Theory]
+    [InlineData("/api/auth/me")]
+    [InlineData("/login")]
+    public async Task Marks_every_answer_nosniff_whether_it_was_proxied_or_not(string path)
+    {
+        using var gateway = GatewayHost.For(_api.Address);
+        using var client = GatewayHost.ClientOf(gateway);
+
+        var response = await client.GetAsync(path);
+
+        Assert.Equal(["nosniff"], response.Headers.GetValues("X-Content-Type-Options"));
+    }
+
+    [Fact]
+    public async Task Keeps_the_visitors_address_in_X_Forwarded_For_for_the_apis_rate_limits()
+    {
+        using var gateway = GatewayHost.For(_api.Address);
+        using var client = GatewayHost.ClientOf(gateway);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/auth/login");
+        request.Headers.Add("X-Forwarded-For", "203.0.113.9");
+
+        await client.SendAsync(request);
+
+        // The test server has no peer address to add after it; a real call gets the caller's address appended.
+        Assert.StartsWith("203.0.113.9", _api.LastForwardedFor);
+    }
+
     [Fact]
     public async Task Serves_only_the_api_routes()
     {

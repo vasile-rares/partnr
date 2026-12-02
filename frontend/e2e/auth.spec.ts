@@ -44,6 +44,24 @@ test("a wrong password shows an error and keeps the email, and a redirect target
   await expect(page).toHaveURL("/workspaces/new");
 });
 
+test("signing in and registering tell the person to wait when the API says too many attempts", async ({ page }) => {
+  await page.route("**/api/auth/login", (route) => route.fulfill({ status: 429, headers: { "retry-after": "60" }, contentType: "application/json", body: "{}" }));
+  await page.route("**/api/auth/register", (route) => route.fulfill({ status: 429, headers: { "retry-after": "60" }, contentType: "application/json", body: "{}" }));
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("someone@example.com");
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(alertWith(page, "Too many attempts")).toBeVisible();
+
+  await page.goto("/register");
+  await page.getByLabel("Full name").fill("Someone");
+  await page.getByLabel("Email").fill("someone@example.com");
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(alertWith(page, "Too many attempts")).toBeVisible();
+});
+
 test("a protected page sends you to sign in and back afterwards", async ({ page, request }) => {
   const user = await createAccount(request);
 

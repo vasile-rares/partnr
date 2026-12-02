@@ -100,6 +100,9 @@ const env = {
   // Own exchanges and queues, so the tests never share them with a development API on the same broker.
   Events__Prefix: "e2e.",
   ConnectionStrings__Postgres: connectionString,
+  // Every test signs in and registers through the API from this one machine: the real limits (see RateLimitPolicies) would stop the run.
+  RateLimits__LoginPerMinute: "1000000",
+  RateLimits__RegisterPerMinute: "1000000",
   ASPNETCORE_ENVIRONMENT: "Development", // outside Development the auth cookie is Secure-only and would not work over http
   // The endpoints are set in appsettings.Development.json (HTTP for the gateway's proxy, HTTP/2 for its gRPC calls); these replace them.
   Kestrel__Endpoints__Http__Url: `http://localhost:${apiPort}`,

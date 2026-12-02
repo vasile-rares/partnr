@@ -56,6 +56,10 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Services:Integrations:GrpcAddress", "http://localhost:1");
         builder.UseSetting("Services:Storage:GrpcAddress", "http://localhost:1");
         builder.UseSetting("InternalAuth:SigningKey", InternalTokens.SigningKey);
+
+        // Every test signs in and registers from the same (absent) address: the sign-in and sign-up limits are tested in RateLimitTests.
+        builder.UseSetting("RateLimits:LoginPerMinute", "1000000");
+        builder.UseSetting("RateLimits:RegisterPerMinute", "1000000");
         builder.ConfigureServices(services =>
         {
             // The API only accepts the gateway's JWT; this turns the cookie the tests sign in with into one, like the gateway does.

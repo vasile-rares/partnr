@@ -19,6 +19,9 @@ internal sealed class FakeApi : IAsyncDisposable
     /// <summary>The host (without the port) of the last request: the gateway's own when it passes the original Host on.</summary>
     public string? LastHost { get; private set; }
 
+    /// <summary>The X-Forwarded-For of the last request, as the gateway sent it on.</summary>
+    public string? LastForwardedFor { get; private set; }
+
     public static async Task<FakeApi> StartAsync()
     {
         var builder = WebApplication.CreateSlimBuilder();
@@ -30,6 +33,7 @@ internal sealed class FakeApi : IAsyncDisposable
         {
             Interlocked.Increment(ref api._requests);
             api.LastHost = context.Request.Host.Host;
+            api.LastForwardedFor = context.Request.Headers["X-Forwarded-For"].ToString();
 
             long length = 0;
             var buffer = new byte[81920];

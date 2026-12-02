@@ -11,6 +11,7 @@ namespace Partnr.Core.Api.Controllers;
 public sealed class AuthController(IAuthService service, IPasswordResetService passwordReset) : ControllerBase
 {
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Register)]
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
@@ -19,6 +20,7 @@ public sealed class AuthController(IAuthService service, IPasswordResetService p
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken) =>
         Ok(await service.LoginAsync(request, cancellationToken));

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import { headers } from "next/headers";
 import { cn } from "@/lib/utils";
 import { APP_NAME } from "@/lib/brand";
 import { ThemeColor } from "@/components/theme-color";
@@ -23,12 +24,15 @@ export const viewport: Viewport = {
   themeColor: "#181818",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Set by proxy.ts: the script next-themes puts in the page needs it to run under the CSP. It also makes every page render per request.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     // next-themes sets the theme class on <html> before React hydrates; this silences the expected mismatch.
     <html lang="en" suppressHydrationWarning className={cn("h-full antialiased", geist.variable)}>
       <body className="app-body min-h-full">
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           {children}
           <ThemeColor />
           <Toaster position="bottom-right" />

@@ -14,4 +14,17 @@ internal static class RateLimitPolicies
     public const string PasswordReset = "password-reset";
 
     public const int PasswordResetsPerMinute = 30;
+
+    /// <summary>
+    /// Sign-in and sign-up, per client address. Until the proxy chain in front of the API passes the real address on (the
+    /// ForwardedHeaders settings), the API sees one address for every visitor, so these act as global caps: enough for normal use, a
+    /// brake on password guessing and on sign-up floods. Both are settings (RateLimits:LoginPerMinute, RateLimits:RegisterPerMinute).
+    /// </summary>
+    public const string Login = "login";
+
+    public const int LoginPerMinute = 30;
+
+    public const string Register = "register";
+
+    public const int RegisterPerMinute = 10;
 }
