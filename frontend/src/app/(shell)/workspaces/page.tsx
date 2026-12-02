@@ -14,7 +14,7 @@ export default async function WorkspacesPage() {
   const workspaces = await getOpenWorkspaces();
 
   return (
-    <Page crumbs={[{ label: "Workspaces" }]} narrow>
+    <Page crumbs={[{ label: "Workspaces" }]}>
       <div className="workspaces-header flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-heading text-3xl font-semibold">Your workspaces</h1>
         {/* A link styled as a button: Base UI's Button would replace the link role (see shadcn's Button docs). */}

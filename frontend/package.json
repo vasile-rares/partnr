@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:fast": "playwright test --config=playwright.fast.config.ts",
+    "e2e:stack": "node e2e/stack.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

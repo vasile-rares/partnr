@@ -18,7 +18,8 @@ test("a project is started from a client's page, moved out of Planning, and arch
   await signInAt(page, user, `/w/${workspace.id}`);
 
   await page.goto(`/w/${workspace.id}/clients/${client.id}`);
-  await expect(page.getByText("No projects for this client yet.")).toBeVisible();
+  // The page streams in, so for a moment a hidden copy of this text is outside the main area too.
+  await expect(page.getByRole("main").getByText("No projects for this client yet.")).toBeVisible();
   await page.getByRole("button", { name: "New project" }).click();
   const dialog = page.getByRole("dialog", { name: "New project" });
   await expect(dialog.getByLabel("Client", { exact: true })).toHaveValue(client.id);
@@ -672,4 +673,123 @@ test("the project list is sorted from its column headers, and a third click puts
   await expect.poll(names).toEqual(["Charlie", "Bravo", "Alpha"]);
   await header("Due").getByRole("button").click();
   await expect.poll(names).toEqual(["Bravo", "Charlie", "Alpha"]);
+});
+
+async function addProject(request: APIRequestContext, workspaceId: string, clientId: string, name: string, status = "Planning"): Promise<{ id: string }> {
+  const created = await (await request.post(`/api/workspaces/${workspaceId}/projects`, { data: { clientId, name } })).json();
+  if (status !== "Planning") {
+    const updated = await request.put(`/api/workspaces/${workspaceId}/projects/${created.id}`, {
+      data: { name, description: null, startDate: null, dueDate: null, status },
+    });
+    expect(updated.ok()).toBe(true);
+  }
+  return created;
+}
+
+test("the project list is narrowed by status and client, archived ones are a status, and the board shows the same projects", async ({ page, request }) => {
+  const user = await createAccount(request);
+  const workspace = await createWorkspace(request, "Studio");
+  const acme = await addClient(request, workspace.id, "Acme SRL");
+  const nova = await addClient(request, workspace.id, "Nova Labs");
+  await addProject(request, workspace.id, acme.id, "Acme rebrand", "Active");
+  await addProject(request, workspace.id, acme.id, "Acme app", "Planning");
+  await addProject(request, workspace.id, nova.id, "Nova site", "OnHold");
+  const old = await addProject(request, workspace.id, nova.id, "Nova book", "Completed");
+  expect((await request.post(`/api/workspaces/${workspace.id}/projects/${old.id}/archive`)).ok()).toBe(true);
+  await signInAt(page, user, `/w/${workspace.id}/projects`);
+
+  const rows = page.locator(".projects-table:visible tbody tr");
+  const cards = page.locator(".project-card");
+  const pick = async (control: string, option: string) => {
+    await page.getByRole("combobox", { name: control }).click();
+    await page.getByRole("option", { name: option }).click();
+  };
+
+  // Archived projects are out of the way, and there is no row of statuses or link for them: they are a status of their own.
+  await expect(rows).toHaveCount(3);
+  await expect(page.getByText("Show archived projects")).toHaveCount(0);
+  // Each filter has an X inside it only while it is set.
+  await expect(page.getByRole("button", { name: /^Clear / })).toHaveCount(0);
+
+  await pick("Status", "Active");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Acme rebrand" })).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Clear Status" }).click();
+  await expect(rows).toHaveCount(3);
+  await expect(page.getByRole("button", { name: /^Clear / })).toHaveCount(0);
+
+  await pick("Client", "Nova Labs");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Nova site" })).toHaveCount(1);
+
+  await pick("Status", "Archived");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Nova book" })).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Clear Status" }).click();
+  await page.getByRole("button", { name: "Clear Client" }).click();
+  await page.getByLabel("Search projects").fill("acme");
+  await expect(rows).toHaveCount(2);
+
+  // The same filters apply to the board, and the choice of view is in the address.
+  await page.getByRole("tab", { name: "Board" }).click();
+  await expect(page).toHaveURL(/[?&]view=board/);
+  await expect(cards).toHaveCount(2);
+  await page.getByLabel("Search projects").fill("");
+  await expect(cards).toHaveCount(3);
+  await pick("Status", "Archived");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.filter({ hasText: "Nova book" })).toHaveCount(1);
+
+  await page.reload();
+  await expect(cards).toHaveCount(3);
+  await page.getByRole("tab", { name: "Table" }).click();
+  await expect(page).not.toHaveURL(/view=board/);
+  await expect(rows).toHaveCount(3);
+});
+
+test("a card dragged to another column changes the project's status, and a failed save puts it back", async ({ page, request }) => {
+  const user = await createAccount(request);
+  const workspace = await createWorkspace(request, "Studio");
+  const client = await addClient(request, workspace.id, "Acme SRL");
+  const project = await addProject(request, workspace.id, client.id, "Acme rebrand");
+  const projectUrl = `/api/workspaces/${workspace.id}/projects/${project.id}`;
+  await signInAt(page, user, `/w/${workspace.id}/projects?view=board`);
+
+  const column = (title: string) => page.locator(".project-board-column").filter({ has: page.getByText(title, { exact: true }) });
+  const card = page.locator(".project-card").filter({ hasText: "Acme rebrand" });
+  const statusOnServer = async () => (await (await request.get(projectUrl)).json()).status;
+
+  async function dragTo(title: string) {
+    const from = (await card.boundingBox())!;
+    const to = (await column(title).boundingBox())!;
+    await page.mouse.move(from.x + 40, from.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 60, from.y + 40, { steps: 5 });
+    await page.mouse.move(to.x + to.width / 2, to.y + 120, { steps: 25 });
+    await page.mouse.up();
+  }
+
+  await expect(column("Planning").locator(".project-card")).toHaveCount(1);
+  await dragTo("Active");
+  await expect(column("Active").locator(".project-card")).toHaveCount(1);
+  await expect.poll(statusOnServer).toBe("Active");
+  // The sidebar lists the active projects, so it follows without a reload.
+  await expect(mainNav(page).getByRole("link", { name: "Acme rebrand" })).toBeVisible();
+
+  await page.reload();
+  await expect(column("Active").locator(".project-card")).toHaveCount(1);
+
+  // The save fails: the card goes back to where it was, and the reason is shown.
+  await page.route("**/api/workspaces/*/projects/*", (route) =>
+    route.request().method() === "PUT"
+      ? route.fulfill({ status: 409, contentType: "application/problem+json", body: JSON.stringify({ status: 409, title: "Conflict", detail: "This project is archived." }) })
+      : route.continue(),
+  );
+  await dragTo("Completed");
+  await expect(page.getByText("Acme rebrand is still Active")).toBeVisible();
+  await expect(column("Active").locator(".project-card")).toHaveCount(1);
+  await expect(column("Completed").locator(".project-card")).toHaveCount(0);
+  expect(await statusOnServer()).toBe("Active");
 });

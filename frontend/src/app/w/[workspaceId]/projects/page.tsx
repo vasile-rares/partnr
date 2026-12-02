@@ -14,9 +14,11 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
     notFound();
   }
 
+  const { view } = await searchParams;
+
   return workspace.role === "Client" ? (
     <ClientProjectsView workspace={workspace} />
   ) : (
-    <FirmProjectsView workspace={workspace} showArchived={(await searchParams).archived === "1"} />
+    <FirmProjectsView workspace={workspace} view={view === "board" ? "board" : "table"} />
   );
 }

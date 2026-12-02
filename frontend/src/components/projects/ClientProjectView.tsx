@@ -29,7 +29,7 @@ export async function ClientProjectView({ workspace, projectId }: { workspace: C
   }
 
   return (
-    <Page crumbs={[{ label: "Projects", href: `/w/${workspace.id}/projects` }, { label: project.name }]} narrow>
+    <Page crumbs={[{ label: "Projects", href: `/w/${workspace.id}/projects` }, { label: project.name }]}>
       <div className="client-project-header mb-2 flex flex-wrap items-center gap-3">
         <h1 className="font-heading text-3xl font-semibold">{project.name}</h1>
         <ProjectStatusBadge status={project.status} />

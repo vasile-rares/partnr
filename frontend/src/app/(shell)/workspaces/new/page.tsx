@@ -11,7 +11,7 @@ export default async function NewWorkspacePage() {
   const isFirst = (await getMyWorkspaces()).length === 0;
 
   return (
-    <Page crumbs={[{ label: "Workspaces", href: "/workspaces" }, { label: "Create" }]} narrow>
+    <Page crumbs={[{ label: "Workspaces", href: "/workspaces" }, { label: "Create" }]}>
       <h1 className="font-heading text-3xl font-semibold">
         {isFirst ? "Create your workspace" : "Create a workspace"}
       </h1>

@@ -8,7 +8,7 @@ export async function ClientProjectsView({ workspace }: { workspace: ClientWorks
   const projects = await getClientProjectSummaries(workspace.id);
 
   return (
-    <Page crumbs={[{ label: "Home", href: `/w/${workspace.id}` }, { label: "Projects" }]} narrow>
+    <Page crumbs={[{ label: "Home", href: `/w/${workspace.id}` }, { label: "Projects" }]}>
       <h1 className="mb-8 font-heading text-3xl font-semibold">Projects</h1>
       <ClientProjectList workspaceId={workspace.id} projects={projects} />
     </Page>

@@ -2,10 +2,9 @@ import { WhenSidebarHidden } from "@/components/shell/SidebarVisibility";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { cn } from "@/lib/utils";
 
 /** What a page looks like while its data loads (`loading.tsx`): the same top bar and column as `Page`, with grey blocks for the content. */
-export function PageSkeleton({ narrow = false }: { narrow?: boolean }) {
+export function PageSkeleton() {
   return (
     <div role="status" className="page-skeleton">
       <span className="sr-only">Loading…</span>
@@ -16,7 +15,7 @@ export function PageSkeleton({ narrow = false }: { narrow?: boolean }) {
         </WhenSidebarHidden>
         <Skeleton className="h-4 w-40" />
       </header>
-      <div className={cn("page-skeleton-content mx-auto flex w-full flex-col gap-8 px-6 py-8", narrow ? "max-w-3xl" : "max-w-5xl")} aria-hidden>
+      <div className="page-skeleton-content mx-auto flex w-full max-w-384 flex-col gap-8 px-6 py-8" aria-hidden>
         <div className="page-skeleton-heading flex flex-col gap-3">
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-4 w-96 max-w-full" />

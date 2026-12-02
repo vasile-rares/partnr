@@ -33,7 +33,7 @@ export async function ClientHomeView({ workspace, firstName }: { workspace: Clie
   const nextMeeting = splitMeetings(await getClientMeetings(workspace.id), nowIso()).upcoming[0] ?? null;
 
   return (
-    <Page crumbs={[{ label: "Home" }]} narrow>
+    <Page crumbs={[{ label: "Home" }]}>
       <h1 className="font-heading text-3xl font-semibold">{workspace.name}</h1>
       <p className="mb-8 mt-1 max-w-prose text-muted-foreground">
         Welcome back, {firstName}. Here&apos;s where things stand with {workspace.name}.

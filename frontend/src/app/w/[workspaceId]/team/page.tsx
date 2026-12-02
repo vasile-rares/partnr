@@ -23,7 +23,7 @@ export default async function TeamPage({ params }: PageProps<"/w/[workspaceId]/t
   const [members, invitations] = await Promise.all([getMembers(workspace.id), isOwner ? getMemberInvitations(workspace.id) : Promise.resolve([])]);
 
   return (
-    <Page crumbs={[{ label: "Team" }]} narrow>
+    <Page crumbs={[{ label: "Team" }]}>
       <div className="team-header mb-8 flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-heading text-3xl font-semibold">Team</h1>
         {isOwner ? <InviteMemberDialog workspaceId={workspace.id} workspaceName={workspace.name} /> : null}

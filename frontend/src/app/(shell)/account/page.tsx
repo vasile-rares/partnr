@@ -18,7 +18,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const googleResult = parseGoogleResult((await searchParams).google);
 
   return (
-    <Page crumbs={[{ label: "Account" }]} narrow>
+    <Page crumbs={[{ label: "Account" }]}>
       <h1 className="font-heading text-3xl font-semibold">Your profile</h1>
       <p className="mt-3 mb-8 max-w-prose text-muted-foreground">
         The people you work with see these details, including the freelancers whose client you are.

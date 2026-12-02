@@ -12,20 +12,17 @@ import { NotificationsBell } from "@/components/notifications/NotificationsBell"
 import { WhenSidebarHidden } from "@/components/shell/SidebarVisibility";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { cn } from "@/lib/utils";
 
 export type Crumb = { label: string; href?: string };
 
 type PageFrameProps = {
   /** Where this page sits; the last one is the page itself. */
   crumbs: Crumb[];
-  /** Forms and other single-column pages. */
-  narrow?: boolean;
   children: ReactNode;
 };
 
-/** The top bar (sidebar toggle and breadcrumb) and the content column of a page inside the app shell. */
-export function Page({ crumbs, narrow = false, children }: PageFrameProps) {
+/** The top bar (sidebar toggle and breadcrumb) and the content column of a page inside the app shell: it grows to the width of the screen, up to a limit. */
+export function Page({ crumbs, children }: PageFrameProps) {
   return (
     <>
       <header className="page-topbar sticky top-0 z-10 flex min-h-14 shrink-0 items-center gap-2 border-b bg-background px-4 py-2">
@@ -55,7 +52,7 @@ export function Page({ crumbs, narrow = false, children }: PageFrameProps) {
           </WhenSidebarHidden>
         </div>
       </header>
-      <div className={cn("page-content mx-auto w-full px-6 py-8", narrow ? "max-w-3xl" : "max-w-5xl")}>{children}</div>
+      <div className="page-content mx-auto w-full max-w-384 px-6 py-8">{children}</div>
     </>
   );
 }

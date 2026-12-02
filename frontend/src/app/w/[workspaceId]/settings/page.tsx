@@ -15,7 +15,7 @@ export default async function WorkspaceSettingsPage({ params }: PageProps<"/w/[w
   }
 
   return (
-    <Page crumbs={[{ label: "Settings" }]} narrow>
+    <Page crumbs={[{ label: "Settings" }]}>
       <h1 className="mb-8 font-heading text-3xl font-semibold">Workspace settings</h1>
 
       {workspace.role === "Owner" ? (
