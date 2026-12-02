@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+.vs/
+.vscode/
+tests/
+.env
+.env.*
+**/appsettings.Development.json
+**/*.user
+Dockerfile
+.dockerignore
+docker-compose.yml

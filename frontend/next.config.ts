@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { BACKEND_URL } from "./src/lib/backend";
 
 const nextConfig: NextConfig = {
+  // Only the Docker build asks for the self-contained server; `next start` (the e2e run) keeps the normal output.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   // Next buffers the body of a proxied request and cuts it at 10 MB, which breaks a file upload (the API allows 25 MB).
   experimental: { proxyClientMaxBodySize: "30mb" },
   // The browser only talks to this site; /api/* is forwarded to the .NET API. No CORS, and the session cookie

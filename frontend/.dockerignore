@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+e2e/.artifacts/
+playwright-report/
+test-results/
+coverage/
+tsconfig.tsbuildinfo
+.env
+.env.*
+*.pem
+Dockerfile
+.dockerignore
